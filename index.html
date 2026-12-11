@@ -26,11 +26,12 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 72px;
-    padding: 10px 14px;
+    height: 68px;
+    padding: 8px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     z-index: 20;
     pointer-events: none;
   }
@@ -40,38 +41,39 @@
   #score-pill {
     background: #ffd54f;
     color: #4e342e;
-    font-size: 26px;
+    font-size: clamp(18px, 4.8vw, 24px);
     font-weight: 900;
-    padding: 8px 18px;
+    padding: 6px 14px;
     border-radius: 999px;
+    white-space: nowrap;
     box-shadow: 0 4px 10px rgba(0,0,0,0.14);
   }
   .controls {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
   }
   button.mode-btn {
     border: none;
-    border-radius: 18px;
+    border-radius: 16px;
     background: #ffffff;
-    font-size: 26px;
-    padding: 8px 14px;
+    font-size: clamp(20px, 5vw, 25px);
+    padding: 6px 11px;
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0,0,0,0.12);
     transition: transform 0.1s ease, background 0.15s ease;
   }
   button.mode-btn.active {
     background: #ff7043;
-    transform: scale(1.08);
+    transform: scale(1.07);
   }
   button.icon-btn {
     border: none;
     border-radius: 50%;
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
     background: #ffffff;
-    font-size: 22px;
+    font-size: 20px;
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0,0,0,0.12);
   }
@@ -83,7 +85,7 @@
   #critter-grid {
     display: none;
     position: fixed;
-    inset: 80px 16px 20px 16px;
+    inset: 76px 16px 20px 16px;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     gap: 16px;
@@ -116,9 +118,9 @@
     border-radius: 999px;
     background: #ef5350;
     color: #fff;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
-    padding: 12px 22px;
+    padding: 12px 20px;
     box-shadow: 0 5px 12px rgba(0,0,0,0.2);
     cursor: pointer;
   }
@@ -153,6 +155,8 @@
   let score = 0;
   let soundOn = true;
   let audioCtx = null;
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
 
   function addScore(pts) {
     score += pts;
@@ -185,8 +189,12 @@
   });
 
   function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -197,13 +205,13 @@
   let particles = [];
 
   function spawnBalloon() {
-    const r = Math.random() * 24 + 38;
+    const r = Math.random() * 22 + 40;
     const isStar = Math.random() < 0.2;
     balloons.push({
-      x: Math.random() * (canvas.width - r * 2) + r,
-      y: canvas.height + r,
+      x: Math.random() * Math.max(40, viewW - r * 2) + r,
+      y: viewH + r,
       r,
-      vy: Math.random() * 1.8 + 1.4,
+      vy: Math.random() * 95 + 85, // pixels per second (refresh-rate independent)
       color: isStar ? '#ffd600' : palette[Math.floor(Math.random() * palette.length)],
       isStar,
       wobble: Math.random() * Math.PI * 2
@@ -213,7 +221,7 @@
   function burst(x, y, color) {
     for (let i = 0; i < 16; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = Math.random() * 6 + 2;
+      const spd = Math.random() * 320 + 110;
       particles.push({
         x, y,
         vx: Math.cos(a) * spd,
@@ -247,14 +255,15 @@
     const hole = document.createElement('div');
     hole.className = 'hole';
     hole.dataset.idx = i;
-    hole.addEventListener('pointerdown', () => {
+    hole.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       if (mode !== 'critters') return;
       if (Number(hole.dataset.idx) === activeHole && !critterPopped) {
         critterPopped = true;
         hole.textContent = '✨';
         addScore(2);
         playTone(660, 0.14);
-        scheduleNextCritter(420);
+        scheduleNextCritter(450);
       }
     });
     critterGrid.appendChild(hole);
@@ -266,19 +275,21 @@
     });
   }
 
-  function scheduleNextCritter(ms = 1250) {
+  function scheduleNextCritter(ms = 1400) {
     clearTimeout(critterTimer);
     critterTimer = setTimeout(() => {
       critterPopped = false;
       activeHole = Math.floor(Math.random() * 9);
       activeCritter = critters[Math.floor(Math.random() * critters.length)];
       renderCritters();
-      scheduleNextCritter(1250);
+      scheduleNextCritter(1400);
     }, ms);
   }
 
   // --- INPUT HANDLING ---
   canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -286,12 +297,12 @@
     if (mode === 'balloons') {
       for (let i = balloons.length - 1; i >= 0; i--) {
         const b = balloons[i];
-        if (Math.hypot(x - b.x, y - b.y) <= b.r * 1.25) {
+        const wx = b.x + Math.sin(b.wobble) * 10;
+        if (Math.hypot(x - wx, y - b.y) <= b.r * 1.45) {
           balloons.splice(i, 1);
-          burst(b.x, b.y, b.color);
+          burst(wx, b.y, b.color);
           addScore(b.isStar ? 3 : 1);
           playTone(b.isStar ? 740 : 480, 0.12);
-          break;
         }
       }
     } else if (mode === 'draw') {
@@ -302,6 +313,7 @@
 
   canvas.addEventListener('pointermove', (e) => {
     if (mode !== 'draw' || !activeStrokes.has(e.pointerId)) return;
+    e.preventDefault();
     const rect = canvas.getBoundingClientRect();
     activeStrokes.get(e.pointerId).points.push({
       x: e.clientX - rect.left,
@@ -310,9 +322,10 @@
   });
 
   function endStroke(e) {
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
     if (!activeStrokes.has(e.pointerId)) return;
     const s = activeStrokes.get(e.pointerId);
-    if (s.points.length > 1) {
+    if (s.points.length >= 1) {
       strokes.push(s);
       addScore(1);
       playTone(540, 0.08);
@@ -339,11 +352,18 @@
     });
   });
 
-  // --- RENDER LOOP ---
+  // --- RENDER LOOP (Delta-Time Normalized) ---
   function drawStroke(s) {
-    if (s.points.length < 2) return;
+    if (s.points.length === 0) return;
+    if (s.points.length === 1) {
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.points[0].x, s.points[0].y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
     ctx.strokeStyle = s.color;
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 20;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -354,16 +374,26 @@
     ctx.stroke();
   }
 
-  function loop() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let lastTime = performance.now();
+  let spawnAcc = 0;
+
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    ctx.clearRect(0, 0, viewW, viewH);
 
     if (mode === 'balloons') {
-      if (balloons.length < 9 && Math.random() < 0.045) spawnBalloon();
+      spawnAcc += dt;
+      if (spawnAcc >= 0.45) {
+        spawnAcc = 0;
+        if (balloons.length < 9) spawnBalloon();
+      }
 
       for (let i = balloons.length - 1; i >= 0; i--) {
         const b = balloons[i];
-        b.y -= b.vy;
-        b.wobble += 0.04;
+        b.y -= b.vy * dt;
+        b.wobble += 2.4 * dt;
         const wx = b.x + Math.sin(b.wobble) * 10;
 
         // String
@@ -386,7 +416,7 @@
         ctx.arc(wx - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.22, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyes & smile
+        // Eyes
         ctx.fillStyle = '#222';
         ctx.beginPath();
         ctx.arc(wx - b.r * 0.25, b.y - 4, 4, 0, Math.PI * 2);
@@ -398,10 +428,10 @@
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.25;
-        p.alpha -= 0.028;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 450 * dt;
+        p.alpha -= 1.6 * dt;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -421,7 +451,7 @@
     requestAnimationFrame(loop);
   }
 
-  loop();
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
