@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Curly balloon string -->
+    <path
+        android:strokeColor="#8D6E63"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M54,70 Q49,76 54,81 Q59,86 53,90" />
+    <!-- Balloon knot -->
+    <path
+        android:fillColor="#E91E63"
+        android:pathData="M51,67 L57,67 L54,71 Z" />
+    <!-- Balloon body -->
+    <path
+        android:fillColor="#FF4081"
+        android:pathData="M54,23 C67,23 76,33 76,46 C76,59 66,68 54,68 C42,68 32,59 32,46 C32,33 41,23 54,23 Z" />
+    <!-- Glossy white shine -->
+    <path
+        android:fillColor="#88FFFFFF"
+        android:pathData="M43,32 C46,29 50,30 49,34 C48,38 44,41 41,39 C39,37 40,34 43,32 Z" />
+    <!-- Left eye -->
+    <path
+        android:fillColor="#3E2723"
+        android:pathData="M47,45m-2.4,0a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0" />
+    <!-- Right eye -->
+    <path
+        android:fillColor="#3E2723"
+        android:pathData="M61,45m-2.4,0a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0" />
+    <!-- Rosy cheeks -->
+    <path
+        android:fillColor="#FF80AB"
+        android:pathData="M42,49m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path
+        android:fillColor="#FF80AB"
+        android:pathData="M66,49m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <!-- Happy smile -->
+    <path
+        android:strokeColor="#3E2723"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M49,51 Q54,56 59,51" />
+</vector>
